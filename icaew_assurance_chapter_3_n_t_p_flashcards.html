@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICAEW Assurance C3 — Ôn tập & Flashcards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Quicksand"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            blush: {
+              50: '#FFF5F7',
+              100: '#FDF2F8',
+              200: '#FCE7F3',
+              300: '#FBCFE8',
+              400: '#F472B6',
+              500: '#EC4899',
+              600: '#DB2777',
+              700: '#BE185D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #FFF5F7 0%, #FDF2F8 50%, #FFF0F5 100%);
+      color: #334155;
+      min-height: 100vh;
+    }
+
+    /* Smooth card entrance */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF2F8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FBCFE8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F472B6;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-800/95 px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur transition-all"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-pink-200 bg-white p-6 shadow-2xl animate-card">
+      <h3 id="modalTitle" class="font-display text-xl font-bold text-slate-800">Xác nhận</h3>
+      <p id="modalMessage" class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="modalCancel" class="rounded-xl border border-pink-200 bg-pink-50 px-4 py-2.5 text-sm font-semibold text-pink-700 hover:bg-pink-100 transition">Hủy</button>
+        <button id="modalConfirm" class="rounded-xl bg-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-5 sm:px-6">
+
+    <!-- Header -->
+    <header class="mb-6 rounded-3xl border border-pink-200/80 bg-white/90 p-5 shadow-sm backdrop-blur">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-xs font-bold tracking-wide text-pink-700">
+            <span>🌸 ICAEW ASSURANCE</span>
+            <span>•</span>
+            <span>CHAPTER 3 (33 CÂU)</span>
+          </div>
+          <h1 class="mt-2 font-display text-2xl font-bold text-slate-800 sm:text-3xl">
+            Planning & Risk Assessment
+          </h1>
+          <p class="mt-0.5 text-sm text-slate-500">
+            Ôn tập theo chu kỳ xáo trộn • Đánh dấu câu phân vân • Flashcards mỗi ngày
+          </p>
+        </div>
+
+        <!-- Cycle Badge -->
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div class="rounded-2xl border border-pink-200 bg-pink-50/70 px-4 py-2.5 text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-pink-500">Chu kỳ hiện tại</div>
+            <div id="headerCycleLabel" class="font-display text-lg font-bold text-pink-700">Chu kỳ #1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-pink-50/90 p-1.5 border border-pink-100">
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📝</span>
+          <span>Ôn tập Trắc nghiệm</span>
+        </button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>✨</span>
+          <span>Flashcards Hàng ngày</span>
+        </button>
+        <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📊</span>
+          <span>Thống kê Chu kỳ</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: QUIZ CAROUSEL ==================== -->
+    <section id="section-quiz" class="space-y-5">
+
+      <!-- Mode Switcher & Session Controls -->
+      <div class="rounded-3xl border border-pink-200/80 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <!-- Dual Mode Toggle -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Chế độ:</span>
+            <div class="inline-flex rounded-xl bg-pink-50 p-1 border border-pink-200/70">
+              <button id="mode-practice" onclick="setStudyMode('practice')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                ⚡ Ôn tập (Hiện đáp án ngay)
+              </button>
+              <button id="mode-exam" onclick="setStudyMode('exam')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                🎯 Kiểm tra (Giả lập thi)
+              </button>
+            </div>
+          </div>
+
+          <!-- Session Info & Reset -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sessionTypeBadge" class="rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700">
+              Chu kỳ đầy đủ (33 câu)
+            </span>
+            <button onclick="confirmNewCycle()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-50 transition">
+              🔀 Chu kỳ mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-4">
+          <div class="mb-1.5 flex items-center justify-between text-xs font-semibold">
+            <span id="progressText" class="text-slate-600">Tiến độ: 0/33 câu (0%)</span>
+            <div class="flex items-center gap-3">
+              <span id="flaggedCountBadge" class="text-amber-600">🚩 Phân vân: 0</span>
+              <button onclick="toggleNavDrawer()" class="text-pink-600 underline decoration-pink-300 underline-offset-2 hover:text-pink-700">
+                Danh sách câu hỏi
+              </button>
+            </div>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-pink-100">
+            <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-pink-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Question Navigator Strip -->
+        <div id="navDrawer" class="mt-4 hidden border-t border-pink-100 pt-3">
+          <div class="mb-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500">
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-pink-500"></span> Đang xem</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Đúng</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-pink-200"></span> Đã chọn (Thi)</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Đánh dấu</span>
+          </div>
+          <div id="navGrid" class="grid grid-cols-7 gap-1.5 sm:grid-cols-11"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Carousel Card Container -->
+      <div id="quizCardContainer"></div>
+
+      <!-- End-of-Cycle Summary Container -->
+      <div id="summaryContainer" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY FLASHCARDS ==================== -->
+    <section id="section-flashcards" class="hidden space-y-5">
+      <div class="rounded-3xl border border-pink-200/80 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-800">✨ Flashcards Kiến thức Cốt lõi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">18 khái niệm trọng tâm & bẫy thi hay gặp của Chapter 3. Bấm vào thẻ hoặc phím Space để lật.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-pink-50 p-1 border border-pink-200/70">
+              <button id="fc-filter-all" onclick="setFlashcardFilter('all')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Tất cả (18)</button>
+              <button id="fc-filter-review" onclick="setFlashcardFilter('review')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Cần ôn lại</button>
+            </div>
+            <button onclick="shuffleFlashcards()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-50 transition">
+              🔀 Xáo trộn
+            </button>
+          </div>
+        </div>
+
+        <!-- Flashcard Progress -->
+        <div class="mt-4 flex items-center justify-between text-xs font-semibold text-slate-600">
+          <span id="fcProgressText">Đã nhớ: 0 / 18 thẻ</span>
+          <span id="fcIndexText" class="text-pink-600">Thẻ 1 / 18</span>
+        </div>
+        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-pink-100">
+          <div id="fcProgressBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div id="flashcardStage" class="perspective-1000">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div id="flashcardControls" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="prevFlashcard()" class="rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-pink-50 transition">
+            ← Thẻ trước
+          </button>
+          <button onclick="flipCurrentCard()" class="rounded-2xl bg-pink-100 px-5 py-3 text-sm font-bold text-pink-700 hover:bg-pink-200 transition">
+            🔄 Lật thẻ (Space)
+          </button>
+          <button onclick="nextFlashcard()" class="rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-pink-50 transition">
+            Thẻ sau →
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="markFlashcard('review')" class="flex-1 sm:flex-none rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700 hover:bg-amber-100 transition">
+            📌 Cần ôn lại
+          </button>
+          <button onclick="markFlashcard('mastered')" class="flex-1 sm:flex-none rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-600 transition">
+            ✅ Đã nhớ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CYCLE STATS ==================== -->
+    <section id="section-stats" class="hidden space-y-5">
+      <div id="statsContent"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VERIFIED QUESTION BANK — ICAEW ASSURANCE CHAPTER 3 (33 Qs)
+    // =========================================================================
+    const QUESTION_BANK = [
+      {
+        id: 1, type: "multi", selectCount: 3, lo: "LO 1f",
+        question: "Which three of the following are objectives of audit planning?",
+        options: [
+          { key: "A", text: "To determine the scope of the engagement" },
+          { key: "B", text: "To ensure appropriate attention is devoted to the important areas of the audit" },
+          { key: "C", text: "To identify potential problems and resolve them on a timely basis" },
+          { key: "D", text: "To assign work to members of the audit team" }
+        ],
+        correct: ["B", "C", "D"],
+        explanation: "To determine the scope of the engagement should have been done in the engagement letter and is therefore not an objective of audit planning."
+      },
+      {
+        id: 2, type: "multi", selectCount: 3, lo: "LO 1f",
+        question: "With respect to ISA (UK) 315 (Revised), Identifying and Assessing the Risks of Material Misstatement, which three of the following procedures must be used in understanding the entity and its environment?",
+        options: [
+          { key: "A", text: "Inquiries of management and other appropriate individuals within the entity" },
+          { key: "B", text: "Inquiries of third parties" },
+          { key: "C", text: "Analytical procedures" },
+          { key: "D", text: "Observation and inspection" }
+        ],
+        correct: ["A", "C", "D"],
+        explanation: "The standard states that inquiries of third parties may be carried out if useful, but lists options A, C and D as procedures that shall be carried out."
+      },
+      {
+        id: 3, type: "multi", selectCount: 3, lo: "LO 1f",
+        question: "Which three of the following constitute analytical procedures?",
+        options: [
+          { key: "A", text: "Consideration of comparable information for prior periods" },
+          { key: "B", text: "Consideration of relationships between elements of financial information that are expected to conform to a predicted pattern" },
+          { key: "C", text: "Consideration of whether a balance has been calculated correctly" },
+          { key: "D", text: "Consideration of similar industry information" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "The answer is not consideration of whether a balance has been correctly calculated, as this will require a procedure of recalculation as opposed to an analytical procedure."
+      },
+      {
+        id: 4, type: "multi", selectCount: 3, lo: "LO 1g",
+        question: "Which three of the following decisions made by the auditor are helped by setting a preliminary materiality threshold?",
+        options: [
+          { key: "A", text: "What audit staff to assign to the audit" },
+          { key: "B", text: "How many items to examine" },
+          { key: "C", text: "Whether to use sampling" },
+          { key: "D", text: "What level of misstatement is likely to lead to the auditor not being able to give an unmodified opinion" }
+        ],
+        correct: ["B", "C", "D"],
+        explanation: "What audit staff to assign to the audit would depend more on the risks associated with the engagement than the level of materiality."
+      },
+      {
+        id: 5, type: "multi", selectCount: 3, lo: "LO 1f",
+        question: "Which three of the following would normally be included in the overall audit strategy?",
+        options: [
+          { key: "A", text: "Details of the accounting policies adopted by the entity" },
+          { key: "B", text: "Details of economic factors and industry conditions" },
+          { key: "C", text: "Confirmation that the preconditions for the audit are in place" },
+          { key: "D", text: "Identification of specific audit risks" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Confirmation that preconditions are in place is obtained and documented as part of client acceptance procedures."
+      },
+      {
+        id: 6, type: "subquestions", lo: "LO 2a",
+        question: "In each of the following cases, select whether inherent risk is higher or lower than normal.",
+        subquestions: [
+          {
+            prompt: "The company operates a profit-related pay scheme.",
+            options: [
+              { key: "A", text: "Inherent risk higher than normal" },
+              { key: "B", text: "Inherent risk lower than normal" }
+            ],
+            correct: "A"
+          },
+          {
+            prompt: "The business of the company is cash-based.",
+            options: [
+              { key: "C", text: "Inherent risk higher than normal" },
+              { key: "D", text: "Inherent risk lower than normal" }
+            ],
+            correct: "C"
+          },
+          {
+            prompt: "Financial statements contain balances with straightforward financial accounting requirements.",
+            options: [
+              { key: "E", text: "Inherent risk higher than normal" },
+              { key: "F", text: "Inherent risk lower than normal" }
+            ],
+            correct: "F"
+          }
+        ],
+        explanation: "A profit-related scheme means that management have the incentive to overstate profit and hence the financial statements are susceptible to material fraud/error (higher). A cash-based business is more inherently risky as cash is susceptible by its nature to theft and omission (higher). Where balances have straightforward financial accounting requirements, susceptibility to material error or misinterpretation is reduced (lower)."
+      },
+      {
+        id: 7, type: "subquestions", lo: "LO 1g",
+        question: "For each of the following statements about materiality, select whether they are true or false.",
+        subquestions: [
+          {
+            prompt: "Materiality levels should be considered when planning audit procedures and when evaluating discovered misstatements.",
+            options: [{ key: "A", text: "True" }, { key: "B", text: "False" }],
+            correct: "A"
+          },
+          {
+            prompt: "Materiality is always expressed as a fixed percentage of profit or revenue.",
+            options: [{ key: "C", text: "True" }, { key: "D", text: "False" }],
+            correct: "D"
+          },
+          {
+            prompt: "Materiality when applied to a misstatement depends on the impact of the error on financial statement users in the context of its omission or misstatement.",
+            options: [{ key: "E", text: "True" }, { key: "F", text: "False" }],
+            correct: "E"
+          }
+        ],
+        explanation: "Materiality guides planning and evaluating misstatements (True). Materiality is NOT a fixed percentage—it depends on audit risks and is measured both quantitatively and qualitatively (False). Materiality does not exist in a void, but depends on the context and impact on financial statement users (True)."
+      },
+      {
+        id: 8, type: "subquestions", lo: "LO 2a",
+        question: "Audit risk can be split into three components: inherent risk, control risk and detection risk. For each of the following examples related to audit clients, select the type of risk illustrated.",
+        subquestions: [
+          {
+            prompt: "The company is seeking to raise finance to fund the purchase of a competitor's business.",
+            options: [{ key: "A", text: "Inherent" }, { key: "B", text: "Control" }, { key: "C", text: "Detection" }],
+            correct: "A"
+          },
+          {
+            prompt: "The company has a number of accounting estimates included in the financial statements.",
+            options: [{ key: "D", text: "Inherent" }, { key: "E", text: "Control" }, { key: "F", text: "Detection" }],
+            correct: "D"
+          }
+        ],
+        explanation: "Raising finance for an acquisition creates inherent risk at the company level, while accounting estimates create inherent risk at the individual account level where those estimates are found."
+      },
+      {
+        id: 9, type: "subquestions", lo: "LO 2a",
+        question: "Audit risk can be split into three components: inherent risk, control risk and detection risk. For each of the following examples, select the type of risk illustrated.",
+        subquestions: [
+          {
+            prompt: "The organisation has a high turnover of staff in the accounts department.",
+            options: [{ key: "A", text: "Inherent" }, { key: "B", text: "Control" }, { key: "C", text: "Detection" }],
+            correct: "B"
+          },
+          {
+            prompt: "The auditor will be using samples in testing.",
+            options: [{ key: "D", text: "Inherent" }, { key: "E", text: "Control" }, { key: "F", text: "Detection" }],
+            correct: "F"
+          }
+        ],
+        explanation: "High staff turnover increases the risk that internal controls in place will not be effective (Control risk). Using samples in testing represents sampling risk, which is part of Detection risk."
+      },
+      {
+        id: 10, type: "multi", selectCount: 2, lo: "LO 2a/b",
+        question: "Which two of the following would be used as part of the risk assessment to understand the entity and its environment in accordance with ISA (UK) 315 (Revised), Identifying and Assessing the Risks of Material Misstatement?",
+        options: [
+          { key: "A", text: "Industry, regulatory and other external factors" },
+          { key: "B", text: "How inherent risk factors make assertions susceptible to misstatement" },
+          { key: "C", text: "The results of tests of details" },
+          { key: "D", text: "The results of a review of events after the date of the financial statements" }
+        ],
+        correct: ["A", "B"],
+        explanation: "The results of tests of details, and of a review of events after the date of the financial statements, are incorrect as they are normally performed after the initial planning stage of the audit."
+      },
+      {
+        id: 11, type: "subquestions", lo: "LO 1g",
+        question: "For each of the following statements, select whether they are true or false in respect of the concept of materiality.",
+        subquestions: [
+          {
+            prompt: "Materiality should be calculated at the planning stage of all audits.",
+            options: [{ key: "A", text: "True" }, { key: "B", text: "False" }],
+            correct: "A"
+          },
+          {
+            prompt: "Once established, the materiality level initially set cannot be revised during the course of the audit.",
+            options: [{ key: "C", text: "True" }, { key: "D", text: "False" }],
+            correct: "D"
+          },
+          {
+            prompt: "Materiality will influence the audit opinion given.",
+            options: [{ key: "E", text: "True" }, { key: "F", text: "False" }],
+            correct: "E"
+          }
+        ],
+        explanation: "Materiality must be calculated at the planning stage to guide audit procedures (True), CAN be revised during the audit as risk assessment changes (False), and influences the audit opinion because material uncorrected misstatements lead to a modified opinion (True)."
+      },
+      {
+        id: 12, type: "subquestions", lo: "LO 2a",
+        question: "Audit risk can be split into three components: inherent risk, control risk and detection risk. For each of the following examples, select the type of risk illustrated.",
+        subquestions: [
+          {
+            prompt: "Senior management regularly overrides the system of controls.",
+            options: [{ key: "A", text: "Inherent" }, { key: "B", text: "Control" }, { key: "C", text: "Detection" }],
+            correct: "B"
+          },
+          {
+            prompt: "Directors' pay is related to company profitability.",
+            options: [{ key: "D", text: "Inherent" }, { key: "E", text: "Control" }, { key: "F", text: "Detection" }],
+            correct: "D"
+          }
+        ],
+        explanation: "Management override increases control risk as controls may be ignored. Profit-related pay may motivate directors to distort financial information, constituting an inherent risk."
+      },
+      {
+        id: 13, type: "multi", selectCount: 3, lo: "LO 2a",
+        question: "Which three of the following would increase inherent risk?",
+        options: [
+          { key: "A", text: "Sample sizes have been calculated incorrectly by the auditor and are too small" },
+          { key: "B", text: "A significant number of balances are based on estimates" },
+          { key: "C", text: "The financial statements include complex transactions" },
+          { key: "D", text: "Audit staff are inexperienced" },
+          { key: "E", text: "The company is seeking to raise finance" }
+        ],
+        correct: ["B", "C", "E"],
+        explanation: "Sample sizes and inexperienced audit staff affect detection risk, not inherent risk. Estimates, complex transactions, and seeking finance all increase inherent risk."
+      },
+      {
+        id: 14, type: "subquestions", lo: "LO 2a",
+        question: "As part of their overall risk assessment an auditor has concluded that detection risk must be set low. For each of the following, select the appropriate consequence of this.",
+        subquestions: [
+          {
+            prompt: "Materiality",
+            options: [{ key: "A", text: "Higher" }, { key: "B", text: "Lower" }],
+            correct: "B"
+          },
+          {
+            prompt: "Sample sizes",
+            options: [{ key: "C", text: "Bigger" }, { key: "D", text: "Smaller" }],
+            correct: "C"
+          }
+        ],
+        explanation: "If detection risk must be low, the auditor needs a higher expectation of identifying errors and misstatements. Therefore, materiality is set lower and sample sizes are made bigger so more audit work is performed."
+      },
+      {
+        id: 15, type: "subquestions", lo: "LO 3f",
+        question: "For each of the following situations, select the most appropriate approach which should be used by the auditor.",
+        subquestions: [
+          {
+            prompt: "The audit of a new client, recently started up, with few employees in its accounting department.",
+            options: [
+              { key: "A", text: "Tests of control only" },
+              { key: "B", text: "Substantive procedures only" },
+              { key: "C", text: "A mix of tests of control and substantive procedures" }
+            ],
+            correct: "B"
+          },
+          {
+            prompt: "The audit of a long-standing client with a sophisticated IT system and an internal audit department.",
+            options: [
+              { key: "D", text: "Tests of control only" },
+              { key: "E", text: "Substantive procedures only" },
+              { key: "F", text: "A mix of tests of control and substantive procedures" }
+            ],
+            correct: "F"
+          }
+        ],
+        explanation: "A new client with few employees lacks segregation of duties (high control risk), so use substantive procedures only. A long-standing client with sophisticated IT and internal audit allows relying on controls plus reduced substantive procedures (some substantive procedures must always be performed due to inherent limitations of internal control)."
+      },
+      {
+        id: 16, type: "multi", selectCount: 2, lo: "LO 2a",
+        question: "As part of your analytical procedures on the financial statements of Ruler Ltd you have identified that the gross profit margin has fallen from 27% to 24%. Which two of the following could be a valid explanation for this decrease?",
+        options: [
+          { key: "A", text: "Unusually high sales at the end of the year resulted in lower levels of closing inventories as compared to the previous year" },
+          { key: "B", text: "Increased competition resulted in sales prices being cut" },
+          { key: "C", text: "A bank overdraft resulted in a higher interest expense than in previous years" },
+          { key: "D", text: "There was a significant change in the mix of products sold" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Cutting sales prices (with constant costs) or selling a higher proportion of lower-margin products reduces gross profit margin. Higher sales volume does not change GP% if prices hold, and interest expense is not deducted in arriving at gross profit."
+      },
+      {
+        id: 17, type: "subquestions", lo: "LO 2a",
+        question: "For each of the following facts about audit clients, select whether inherent risk is higher or lower than normal.",
+        subquestions: [
+          {
+            prompt: "The company has recently listed on the local stock exchange with high profit expectations from analysts.",
+            options: [
+              { key: "A", text: "Inherent risk higher than normal" },
+              { key: "B", text: "Inherent risk lower than normal" }
+            ],
+            correct: "A"
+          },
+          {
+            prompt: "Inventories is the largest balance on the statement of financial position.",
+            options: [
+              { key: "C", text: "Inherent risk higher than normal" },
+              { key: "D", text: "Inherent risk lower than normal" }
+            ],
+            correct: "C"
+          },
+          {
+            prompt: "The company operates in a slow-moving, stable industry.",
+            options: [
+              { key: "E", text: "Inherent risk higher than normal" },
+              { key: "F", text: "Inherent risk lower than normal" }
+            ],
+            correct: "F"
+          }
+        ],
+        explanation: "Recent listing with high analyst expectations increases pressure to misstate (higher). Inventories are susceptible to theft, omission, and misstatement (higher). A slow-moving, stable industry reduces susceptibility to fraud/error (lower)."
+      },
+      {
+        id: 18, type: "subquestions", lo: "LO 1g",
+        question: "For each of the following statements, select whether they are true or false in respect of the concept of materiality.",
+        subquestions: [
+          {
+            prompt: "Materiality depends only on the monetary amount of an item.",
+            options: [{ key: "A", text: "True" }, { key: "B", text: "False" }],
+            correct: "B"
+          },
+          {
+            prompt: "Materiality may depend on either the nature of an item or its monetary amount.",
+            options: [{ key: "C", text: "True" }, { key: "D", text: "False" }],
+            correct: "C"
+          },
+          {
+            prompt: "Materiality is a matter of professional judgement.",
+            options: [{ key: "E", text: "True" }, { key: "F", text: "False" }],
+            correct: "E"
+          }
+        ],
+        explanation: "Materiality can be both quantitative (monetary amount) and qualitative (nature of an item), and is determined by the external auditor using professional judgement."
+      },
+      {
+        id: 19, type: "subquestions", lo: "LO 2a",
+        question: "Audit risk can be split into three components: inherent risk, control risk and detection risk. For each of the following examples, select the type of risk illustrated.",
+        subquestions: [
+          {
+            prompt: "The organisation has few employees in its accounting department.",
+            options: [{ key: "A", text: "Inherent" }, { key: "B", text: "Control" }, { key: "C", text: "Detection" }],
+            correct: "B"
+          },
+          {
+            prompt: "The organisation operates in a fast-moving, high-tech environment.",
+            options: [{ key: "D", text: "Inherent" }, { key: "E", text: "Control" }, { key: "F", text: "Detection" }],
+            correct: "D"
+          }
+        ],
+        explanation: "Few employees indicate limited segregation of duties, which is a control deficiency (Control risk). A fast-moving, high-tech environment presents inherent risks at company and account levels such as inventory obsolescence (Inherent risk)."
+      },
+      {
+        id: 20, type: "multi", selectCount: 2, lo: "LO 1c",
+        question: "Which two of the following are true of the auditor's objectives in relation to fraud, in line with ISA (UK) 240, The Auditor's Responsibilities Relating to Fraud in an Audit of Financial Statements?",
+        options: [
+          { key: "A", text: "The auditor performs the audit with the aim of deterring fraud" },
+          { key: "B", text: "The auditor must identify and assess the risks of material misstatement due to fraud" },
+          { key: "C", text: "The auditor must obtain evidence regarding the risks of material misstatement due to fraud" },
+          { key: "D", text: "The auditor must only obtain evidence regarding the risks of material misstatement due to error" }
+        ],
+        correct: ["B", "C"],
+        explanation: "Although deterrence of fraud may be a consequence, the auditor does not perform the audit with that aim. The auditor is responsible for identifying and assessing risks of material misstatement due to fraud and obtaining evidence regarding those risks."
+      },
+      {
+        id: 21, type: "single", lo: "LO 2a",
+        question: "Cable Ltd's quick ratio has fallen from 1.8:1 to 1.5:1. Which of the following might help to explain this decline?",
+        options: [
+          { key: "A", text: "The entity has purchased an office building for cash" },
+          { key: "B", text: "The allowance for trade receivables has been decreased" },
+          { key: "C", text: "Credit control has been poorly managed" },
+          { key: "D", text: "Inventory levels have decreased" }
+        ],
+        correct: "A",
+        explanation: "Purchasing a property for cash reduces current assets without any corresponding reduction in current liabilities. Note that the quick ratio excludes inventories, so inventory level changes have no impact on it."
+      },
+      {
+        id: 22, type: "single", lo: "LO 2a",
+        question: "An electrical store and a cake shop have the same mark-up on cost. However, the gross profit margin of the electrical store is significantly higher than that of the cake shop. Which of the following is a possible reason for this?",
+        options: [
+          { key: "A", text: "The cake shop's revenue is increasing, while that of the electrical shop is decreasing" },
+          { key: "B", text: "The cake shop has a higher level of wastage of inventories than the electrical store" },
+          { key: "C", text: "The electrical shop takes advantage of trade discounts for bulk buying" },
+          { key: "D", text: "The cake shop has a higher turnover of inventories than the electrical store" }
+        ],
+        correct: "B",
+        explanation: "If the cake shop has higher wastage of inventories, the cost of wasted inventories is treated as an expense in cost of sales independently of the mark-up applied. Cost of sales is therefore high relative to revenue, lowering the gross margin."
+      },
+      {
+        id: 23, type: "multi", selectCount: 2, lo: "LO 2a",
+        question: "Thatch plc's current ratio this year is 1.33:1 compared with 1.25:1 last year. Which two of the following would be possible explanations of this?",
+        options: [
+          { key: "A", text: "Thatch paid its trade payables earlier than usual out of a bank overdraft" },
+          { key: "B", text: "Thatch made an unusually large sale immediately before the year end" },
+          { key: "C", text: "Thatch made an unusually large purchase of goods for cash immediately before the year end, and these goods remain in inventories" },
+          { key: "D", text: "Thatch paid its trade payables earlier than usual out of a positive cash balance" }
+        ],
+        correct: ["B", "D"],
+        explanation: "An unusually large sale increases trade receivables and the current ratio. Paying trade payables out of a positive cash balance reduces both current assets and current liabilities by the same amount; since current assets > current liabilities (ratio > 1), the ratio increases."
+      },
+      {
+        id: 24, type: "single", lo: "LO 1b/j",
+        question: "Which of the following statements correctly describes the principal purpose of an external audit of a limited company?",
+        options: [
+          { key: "A", text: "To help in the preparation of the company's financial statements" },
+          { key: "B", text: "To prevent fraud within the company" },
+          { key: "C", text: "To examine and express an opinion on the company's financial statements" },
+          { key: "D", text: "To help management to improve the company's financial reporting process" }
+        ],
+        correct: "C",
+        explanation: "Preventing fraud is management's responsibility, and preparing financial statements or improving reporting processes creates independence issues. The principal purpose is to examine and express an opinion on the company's financial statements."
+      },
+      {
+        id: 25, type: "single", lo: "LO 1j",
+        question: "Which of the following best describes the principal difference between fraud and error?",
+        options: [
+          { key: "A", text: "Fraud may result in the financial statements being materially misstated" },
+          { key: "B", text: "Fraud is an intentional act whereas error is unintentional" },
+          { key: "C", text: "A misstatement can be material whether it is caused by fraud or by error" },
+          { key: "D", text: "Fraud may be the result of negligence whereas error is unintentional" }
+        ],
+        correct: "B",
+        explanation: "Both fraud and error can result in material misstatements. Fraud is an intentional act (not merely negligence), whereas error is unintentional."
+      },
+      {
+        id: 26, type: "multi", selectCount: 2, lo: "LO 2a",
+        question: "Which two of the following are true in respect of related party transactions?",
+        options: [
+          { key: "A", text: "Related party transactions tend to be low risk to the auditor" },
+          { key: "B", text: "Disclosure of related party transactions is unlikely to be material to the financial statements" },
+          { key: "C", text: "Related party transactions must be completely disclosed in the financial statements" },
+          { key: "D", text: "There may be a significant control risk in relation to related party transactions" }
+        ],
+        correct: ["C", "D"],
+        explanation: "Related party transactions are high risk and material by nature (e.g., directors' remuneration). Disclosures must be complete, and control risk is often significant because management commonly lacks reliable controls to identify them."
+      },
+      {
+        id: 27, type: "subquestions", lo: "LO 1c/j",
+        question: "Ascot LLP has been informed by its client, Razor Ltd, that it has discovered that a payroll fraud was in operation during the previous financial year, a year in respect of which Ascot LLP gave a 'clean' auditor's opinion. Razor Ltd says that Ascot LLP was responsible for preventing the fraud. A review of the previous year's audit working papers shows that Ascot LLP failed to perform any procedures at all in relation to the payroll. Select whether each statement is true or false.",
+        subquestions: [
+          {
+            prompt: "Ascot LLP was responsible for preventing the fraud.",
+            options: [{ key: "A", text: "True" }, { key: "B", text: "False" }],
+            correct: "B"
+          },
+          {
+            prompt: "Ascot LLP failed to discharge its responsibilities as auditor.",
+            options: [{ key: "C", text: "True" }, { key: "D", text: "False" }],
+            correct: "C"
+          }
+        ],
+        explanation: "The prevention of fraud is the responsibility of management, not the auditor. However, the auditor is responsible for obtaining evidence to address the risks of material misstatement, which they failed to do in relation to payroll."
+      },
+      {
+        id: 28, type: "single", lo: "LO 2a",
+        question: "Crater plc is an audit client that operates in the extractive industries and owns a number of mining facilities located in western Australia. These facilities are subject to a number of environmental regulations which govern issues such as the facilities' use of water, ground vibrations and noise pollution. During the year, the group was found to have breached these regulations at several of its sites. Which of the following best describes the audit risk arising from the regulations?",
+        options: [
+          { key: "A", text: "Inherent risk" },
+          { key: "B", text: "Control risk" },
+          { key: "C", text: "Detection risk" },
+          { key: "D", text: "Business risk" }
+        ],
+        correct: "A",
+        explanation: "The presence of the regulations gives rise to an inherent risk, against which the entity must put in place controls. (Management's process to manage compliance would be control risk; business risk is not a type of audit risk)."
+      },
+      {
+        id: 29, type: "subquestions", lo: "LO 2b",
+        question: "The business risks an entity will face from climate change can be categorised as physical risks or transition risks. For each of the following examples, select whether they result in a physical risk or a transition risk for an organisation in the agricultural sector.",
+        subquestions: [
+          {
+            prompt: "New climate change regulation is introduced that all organisations must comply with.",
+            options: [{ key: "A", text: "Physical risk" }, { key: "B", text: "Transition risk" }],
+            correct: "B"
+          },
+          {
+            prompt: "Climate change has meant that droughts have become more frequent and are lasting longer.",
+            options: [{ key: "C", text: "Physical risk" }, { key: "D", text: "Transition risk" }],
+            correct: "C"
+          },
+          {
+            prompt: "Investors are increasingly basing investment decisions on how organisations are managing climate related risks.",
+            options: [{ key: "E", text: "Physical risk" }, { key: "F", text: "Transition risk" }],
+            correct: "F"
+          }
+        ],
+        explanation: "Transition risks relate to social and economic shifts to a low-carbon economy (policy, regulation, technology, markets, investor attitudes). Physical risks arise from physical effects of climate change such as droughts affecting irrigation."
+      },
+      {
+        id: 30, type: "multi", selectCount: 2, lo: "LO 1g/1k",
+        question: "Which two of the following are valid statements when describing the concept of double materiality?",
+        options: [
+          { key: "A", text: "It reflects the fact that two materiality levels must be used by auditors, materiality for the financial statements as a whole and performance materiality" },
+          { key: "B", text: "It takes account of both the financial risks to the company and how the company's activities impact on people and the environment" },
+          { key: "C", text: "It is closely related to how the organisation manages its sustainability impacts and dependencies" },
+          { key: "D", text: "It focuses solely on the material risks that affect the value of the entity to investors and potential investors" }
+        ],
+        correct: ["B", "C"],
+        explanation: "Double materiality originates from sustainability reporting and considers both financial materiality (financial risks to the company) and impact materiality (how the company's activities impact people and the environment). It is not the two ISA 320 levels (overall & performance materiality)."
+      },
+      {
+        id: 31, type: "subquestions", lo: "LO 1g",
+        question: "For each of the following statements about materiality, select whether they are true or false.",
+        subquestions: [
+          {
+            prompt: "A performance materiality level is calculated at the planning stage directly from the draft financial statements and is used as a threshold across the different financial statement areas throughout the audit.",
+            options: [{ key: "A", text: "True" }, { key: "B", text: "False" }],
+            correct: "B"
+          },
+          {
+            prompt: "The concept of double materiality is particularly useful when assessing whether disclosures about the sustainability-related risks and opportunities are materially misstated.",
+            options: [{ key: "C", text: "True" }, { key: "D", text: "False" }],
+            correct: "C"
+          },
+          {
+            prompt: "An increase in performance materiality for an account balance will decrease tolerable misstatement.",
+            options: [{ key: "E", text: "True" }, { key: "F", text: "False" }],
+            correct: "F"
+          }
+        ],
+        explanation: "Overall materiality (not performance materiality) is calculated directly from draft FS; performance materiality is set lower and varies by risk across areas (False). Double materiality is useful for judging sustainability disclosures (True). Higher performance materiality INCREASES tolerable misstatement (False)."
+      },
+      {
+        id: 32, type: "subquestions", lo: "LO 2b",
+        question: "The business risks an entity will face from climate change can be categorised as physical risks or transition risks. Specify whether each of the following are physical risks or transition risks.",
+        subquestions: [
+          {
+            prompt: "If a business does not comply with CO2 emissions targets it will face large financial penalties.",
+            options: [{ key: "A", text: "Physical risk" }, { key: "B", text: "Transition risk" }],
+            correct: "B"
+          },
+          {
+            prompt: "Drought and declining snowpack levels threaten a company's low-cost hydroelectric power sources which in turn threatens to stop production.",
+            options: [{ key: "C", text: "Physical risk" }, { key: "D", text: "Transition risk" }],
+            correct: "C"
+          },
+          {
+            prompt: "Severe storms are increasingly common in the region and are resulting in frequent damage to the company's main distribution outlet, causing immediate and ongoing financial loss.",
+            options: [{ key: "E", text: "Physical risk" }, { key: "F", text: "Transition risk" }],
+            correct: "E"
+          }
+        ],
+        explanation: "Penalties for CO2 targets relate to transitioning to a low-carbon economy (Transition risk). Droughts/declining snowpack and severe storms are direct physical effects of climate change causing financial/operational loss (Physical risk)."
+      },
+      {
+        id: 33, type: "multi", selectCount: 2, lo: "LO 1j",
+        question: "In an audit of financial statements the auditor is concerned with fraud or suspected fraud that causes a material misstatement in the financial statements (ISA (UK) 240: para 3). Which two of the following are true in relation to the characteristics of fraud relevant to an audit of financial statements?",
+        options: [
+          { key: "A", text: "Fraud by management is usually easier to detect than fraud by more junior employees" },
+          { key: "B", text: "Intentional misstatements relevant to an auditor are those resulting from fraudulent financial reporting and misappropriation of assets" },
+          { key: "C", text: "Material misstatements from fraud are at greater risk of not being detected than material misstatements from error" },
+          { key: "D", text: "Fraudulent misstatements are misstatements that mislead the users of the financial statements regardless of whether the misstatement is intentional or unintentional" }
+        ],
+        correct: ["B", "C"],
+        explanation: "The two relevant types of intentional misstatements are fraudulent financial reporting and misappropriation of assets. Fraud is harder to detect than error because perpetrators conceal it (and management fraud is harder to detect than junior employee fraud). Unintentional misstatements are errors, not fraud."
+      }
+    ];
+
+    // =========================================================================
+    // 2. 18 HIGH-YIELD DAILY FLASHCARDS — CHAPTER 3
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      {
+        id: 1, tag: "Audit Planning",
+        front: "Objectives of Audit Planning (Mục tiêu lập kế hoạch kiểm toán)? Bẫy thi thường gặp là gì?",
+        back: "✅ 3 mục tiêu chính: (1) Tập trung vào các khu vực quan trọng, (2) Xác định & giải quyết vấn đề tiềm ẩn kịp thời, (3) Phân công công việc cho nhóm kiểm toán.\n⚠️ BẪY: 'Determine the scope of the engagement' KHÔNG phải mục tiêu lập kế hoạch — nó đã làm ở Engagement Letter!"
+      },
+      {
+        id: 2, tag: "ISA 315 (Revised)",
+        front: "3 thủ tục BẮT BUỘC (shall be carried out) để hiểu khách hàng theo ISA 315? Thủ tục nào chỉ là TÙY CHỌN?",
+        back: "✅ BẮT BUỘC (3): Inquiries of management/internal staff, Analytical procedures, Observation & inspection.\n⚠️ TÙY CHỌN (may): Inquiries of third parties (chỉ làm nếu hữu ích)."
+      },
+      {
+        id: 3, tag: "Analytical Procedures",
+        front: "Analytical Procedures (Thủ tục phân tích) gồm những gì? Phân biệt với Recalculation?",
+        back: "✅ Gồm: So sánh thông tin kỳ trước, so sánh thông tin ngành, xem xét mối quan hệ theo mô hình dự đoán.\n⚠️ BẪY: Kiểm tra xem một số dư có tính toán đúng không = Recalculation, KHÔNG phải Analytical Procedures."
+      },
+      {
+        id: 4, tag: "Overall Audit Strategy",
+        front: "Overall Audit Strategy bao gồm những gì? 'Confirmation of preconditions' nằm ở giai đoạn nào?",
+        back: "✅ Bao gồm: Chính sách kế toán, yếu tố kinh tế/ngành, xác định rủi ro kiểm toán cụ thể.\n⚠️ BẪY: Xác nhận preconditions nằm ở giai đoạn Client Acceptance, KHÔNG nằm trong Overall Audit Strategy."
+      },
+      {
+        id: 5, tag: "Materiality (ISA 320)",
+        front: "Preliminary Materiality giúp KTV quyết định những gì? Điều gì KHÔNG phụ thuộc vào Materiality?",
+        back: "✅ Giúp quyết định: Số lượng mẫu cần kiểm tra, có dùng sampling không, mức sai sót nào dẫn đến ý kiến ngoại trừ (modified opinion).\n⚠️ BẪY: Phân công nhân sự kiểm toán phụ thuộc vào RỦI RO (risks), không phụ thuộc vào mức trọng yếu."
+      },
+      {
+        id: 6, tag: "Performance Materiality",
+        front: "Phân biệt Overall Materiality vs Performance Materiality & mối quan hệ với Tolerable Misstatement?",
+        back: "✅ Overall Materiality: Tính từ BCTC nháp ở giai đoạn lập kế hoạch (có thể điều chỉnh lại sau).\n✅ Performance Materiality: Đặt THẤP HƠN Overall Materiality, thay đổi theo rủi ro từng khoản mục.\n⚠️ BẪY: Performance Materiality TĂNG thì Tolerable Misstatement cũng TĂNG (cùng chiều)."
+      },
+      {
+        id: 7, tag: "Double Materiality",
+        front: "Double Materiality (Trọng yếu kép) là gì? Có phải là 2 mức trong ISA 320 không?",
+        back: "✅ Xuất phát từ báo cáo phát triển bền vững (Sustainability), xét 2 khía cạnh:\n1. Financial materiality (rủi ro tài chính cho DN)\n2. Impact materiality (tác động của DN lên con người & môi trường).\n⚠️ BẪY: KHÔNG phải là Overall + Performance Materiality trong ISA 320!"
+      },
+      {
+        id: 8, tag: "Materiality Judgement",
+        front: "Materiality có phải lúc nào cũng là % cố định của lợi nhuận/doanh thu không?",
+        back: "❌ KHÔNG! Materiality là vấn đề của xét đoán chuyên môn (professional judgement), phụ thuộc cả ĐỊNH LƯỢNG (monetary amount) và ĐỊNH TÍNH (nature of item & context)."
+      },
+      {
+        id: 9, tag: "Audit Risk Model",
+        front: "Phân biệt 3 thành phần của Audit Risk: Inherent, Control và Detection Risk?",
+        back: "• Inherent Risk (Rủi ro tiềm tàng): Bản chất DN/khoản mục (kinh doanh tiền mặt, ước tính kế toán, ngành công nghệ cao, thưởng theo lợi nhuận, huy động vốn).\n• Control Risk (Rủi ro kiểm soát): Hệ thống kiểm soát yếu (ít nhân viên kế toán, nhân sự nghỉ việc nhiều, management override).\n• Detection Risk (Rủi ro phát hiện): Do KTV (chọn mẫu sai, nhân sự kiểm toán thiếu kinh nghiệm)."
+      },
+      {
+        id: 10, tag: "Detection Risk = Low",
+        front: "Khi KTV kết luận Detection Risk phải đặt ở mức THẤP (Low), hậu quả lên Materiality và Sample Size là gì?",
+        back: "🔻 Materiality: LOWER (Thấp hơn)\n🔺 Sample Sizes: BIGGER (Lớn hơn)\n💡 Lý do: Cần kiểm tra nhiều và chặt chẽ hơn để tăng khả năng phát hiện sai sót."
+      },
+      {
+        id: 11, tag: "Audit Approach",
+        front: "Khi nào dùng 'Substantive procedures only' vs 'Mix of tests of control & substantive'? Có bao giờ chỉ dùng Tests of Control không?",
+        back: "• Khách hàng mới, ít nhân viên (thiếu phân nhiệm → Control risk cao): Substantive procedures ONLY.\n• Khách hàng lâu năm, IT hiện đại, có kiểm toán nội bộ: MIX of both.\n⚠️ KHÔNG BAO GIỜ chỉ dùng Tests of Control only vì kiểm soát nội bộ luôn có hạn chế tiềm tàng."
+      },
+      {
+        id: 12, tag: "Fraud vs Error (ISA 240)",
+        front: "Điểm khác biệt cốt lõi giữa Fraud (Gian lận) và Error (Nhầm lẫn)? 2 loại Fraud KTV quan tâm?",
+        back: "✅ Khác biệt cốt lõi: Fraud là HÀNH VI CỐ Ý (intentional, không phải chỉ do bất cẩn/negligence), còn Error là vô ý (unintentional).\n✅ 2 loại Fraud: (1) Fraudulent financial reporting & (2) Misappropriation of assets."
+      },
+      {
+        id: 13, tag: "Auditor & Fraud",
+        front: "Ai chịu trách nhiệm NGĂN NGỪA gian lận? Trách nhiệm của KTV theo ISA 240 là gì?",
+        back: "• Ngăn ngừa & phát hiện gian lận: Trách nhiệm của BAN GIÁM ĐỐC (Management), KHÔNG phải KTV.\n• KTV: Xác định & đánh giá rủi ro sai sót trọng yếu do gian lận, và thu thập bằng chứng kiểm toán về rủi ro đó.\n⚠️ Gian lận khó phát hiện hơn sai sót, và gian lận của Management khó phát hiện hơn nhân viên cấp dưới."
+      },
+      {
+        id: 14, tag: "Related Parties",
+        front: "Đặc điểm rủi ro của Related Party Transactions (Giao dịch bên liên quan)?",
+        back: "✅ Là khu vực RỦI RO CAO (High risk), trọng yếu về mặt bản chất (material by nature), PHẢI được thuyết minh đầy đủ.\n✅ Thường có Control Risk đáng kể vì DN hay thiếu kiểm soát đáng tin cậy để nhận diện hết các bên liên quan."
+      },
+      {
+        id: 15, tag: "Climate Change Risks",
+        front: "Phân biệt Physical Risks vs Transition Risks trong biến đổi khí hậu?",
+        back: "• Physical Risks: Tác động vật lý trực tiếp của thiên nhiên (hạn hán kéo dài, bão lũ phá hủy kho bãi, băng tan làm cạn nguồn thủy điện).\n• Transition Risks: Chuyển dịch kinh tế - xã hội sang nền kinh tế carbon thấp (luật/quy định mới, tiền phạt vượt mức CO2, thay đổi xu hướng nhà đầu tư)."
+      },
+      {
+        id: 16, tag: "Gross Profit Margin",
+        front: "Những yếu tố nào làm GIẢM Gross Profit Margin (Biên lợi nhuận gộp)? Yếu tố nào KHÔNG ảnh hưởng?",
+        back: "✅ Làm GIẢM GP%: Giảm giá bán do cạnh tranh, thay đổi cơ cấu sản phẩm (bán nhiều hàng biên thấp), hao hụt/hủy hàng tồn kho cao (đưa vào Cost of Sales).\n❌ KHÔNG ảnh hưởng: Chi phí lãi vay (nằm dưới GP), tăng sản lượng bán nếu giá bán giữ nguyên."
+      },
+      {
+        id: 17, tag: "Quick Ratio Trap",
+        front: "Quick Ratio = (Current Assets - Inventory) / Current Liabilities. Thay đổi hàng tồn kho có ảnh hưởng Quick Ratio không?",
+        back: "❌ KHÔNG! Quick Ratio loại trừ Inventory.\n✅ Mua tòa nhà văn phòng bằng tiền mặt làm GIẢM Quick Ratio (giảm Cash nhưng không giảm Current Liabilities)."
+      },
+      {
+        id: 18, tag: "Current Ratio Trick",
+        front: "Khi Current Ratio > 1 (vd: 1.25:1), trả nợ nhà cung cấp bằng tiền mặt (positive cash balance) làm Current Ratio tăng hay giảm?",
+        back: "🔺 TĂNG! Vì cả Tử số (Cash) và Mẫu số (Payables) cùng giảm một lượng tuyệt đối như nhau. Khi phân số > 1, cùng trừ tử & mẫu cho cùng một số dương sẽ làm phân số LỚN HƠN."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'icaew_c3_study_state_v1';
+
+    let appState = {
+      activeTab: 'quiz',
+      studyMode: 'practice', // 'practice' | 'exam'
+      cycleNumber: 1,
+      sessionType: 'full', // 'full' | 'wrong' | 'flagged'
+      questionOrder: [],   // array of question IDs
+      currentIndex: 0,
+      answers: {},         // { [qId]: string[] (multi) | string (single) | { [subIdx]: string } (subquestions) }
+      checked: {},         // { [qId]: true } (for practice mode)
+      flagged: {},         // { [qId]: true }
+      examSubmitted: false,
+      showSummary: false,
+      cycleHistory: [],    // [{ cycle, date, mode, total, correct, wrong, errorRate, flaggedCount }]
+      flashcardStatus: {}, // { [fcId]: 'mastered' | 'review' }
+      fcOrder: FLASHCARDS_DATA.map(c => c.id),
+      fcIndex: 0,
+      fcFilter: 'all',
+      fcFlipped: false
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+      if (!appState.questionOrder || appState.questionOrder.length === 0) {
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+      }
+      if (!appState.fcOrder || appState.fcOrder.length !== FLASHCARDS_DATA.length) {
+        appState.fcOrder = FLASHCARDS_DATA.map(c => c.id);
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS: QUESTION EVALUATION & UI FEEDBACK
+    // =========================================================================
+    function getQuestionById(id) {
+      return QUESTION_BANK.find(q => q.id === id);
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'single') return typeof ans === 'string' && ans.length > 0;
+      if (q.type === 'multi') return Array.isArray(ans) && ans.length === q.selectCount;
+      if (q.type === 'subquestions') {
+        return q.subquestions.every((_, idx) => ans[idx] && ans[idx].length > 0);
+      }
+      return false;
+    }
+
+    function isQuestionCorrect(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'single') return ans === q.correct;
+      if (q.type === 'multi') {
+        if (!Array.isArray(ans) || ans.length !== q.correct.length) return false;
+        const sortedA = [...ans].sort().join(',');
+        const sortedC = [...q.correct].sort().join(',');
+        return sortedA === sortedC;
+      }
+      if (q.type === 'subquestions') {
+        return q.subquestions.every((sub, idx) => ans[idx] === sub.correct);
+      }
+      return false;
+    }
+
+    function isRevealed(qId) {
+      if (appState.studyMode === 'practice') return !!appState.checked[qId];
+      return appState.examSubmitted;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      const cancelBtn = document.getElementById('modalCancel');
+      const confirmBtn = document.getElementById('modalConfirm');
+
+      const close = () => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      };
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & MODE SWITCHING
+    // =========================================================================
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+
+      ['quiz', 'flashcards', 'stats'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-pink-600', 'shadow-sm');
+          btn.classList.remove('text-slate-500', 'hover:text-pink-600');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-pink-600', 'shadow-sm');
+          btn.classList.add('text-slate-500', 'hover:text-pink-600');
+        }
+      });
+
+      if (tab === 'quiz') renderQuizView();
+      if (tab === 'flashcards') renderFlashcards();
+      if (tab === 'stats') renderStats();
+    }
+
+    function setStudyMode(mode) {
+      if (appState.studyMode === mode) return;
+      const hasProgress = Object.keys(appState.answers).length > 0 && !appState.showSummary;
+      const applyMode = () => {
+        appState.studyMode = mode;
+        appState.answers = {};
+        appState.checked = {};
+        appState.examSubmitted = false;
+        appState.showSummary = false;
+        appState.currentIndex = 0;
+        saveState();
+        renderQuizView();
+        showToast(mode === 'practice' ? 'Đã chuyển sang Chế độ Ôn tập (Hiện đáp án ngay)' : 'Đã chuyển sang Chế độ Kiểm tra (Giả lập thi)');
+      };
+
+      if (hasProgress) {
+        openModal(
+          'Chuyển chế độ học?',
+          'Chuyển chế độ sẽ làm mới các câu trả lời trong phiên hiện tại (vẫn giữ nguyên thứ tự câu và các câu đã đánh dấu). Bạn có muốn tiếp tục?',
+          applyMode
+        );
+      } else {
+        applyMode();
+      }
+    }
+
+    function confirmNewCycle() {
+      openModal(
+        'Bắt đầu Chu kỳ mới?',
+        'Hệ thống sẽ xáo trộn lại toàn bộ 33 câu hỏi của Chapter 3 để bắt đầu một chu kỳ ôn tập mới.',
+        () => startNewCycle('full')
+      );
+    }
+
+    function startNewCycle(type = 'full', customIds = null) {
+      if (type === 'full') {
+        if (appState.sessionType === 'full' && (appState.showSummary || Object.keys(appState.answers).length > 0)) {
+          appState.cycleNumber += 1;
+        }
+        appState.sessionType = 'full';
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+        appState.flagged = {};
+      } else {
+        appState.sessionType = type;
+        appState.questionOrder = shuffleArray(customIds);
+      }
+
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.checked = {};
+      appState.examSubmitted = false;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 6. QUIZ RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderQuizView() {
+      document.getElementById('headerCycleLabel').textContent = `Chu kỳ #${appState.cycleNumber}`;
+
+      // Mode buttons styling
+      const pBtn = document.getElementById('mode-practice');
+      const eBtn = document.getElementById('mode-exam');
+      if (appState.studyMode === 'practice') {
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      } else {
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      }
+
+      // Session badge
+      const total = appState.questionOrder.length;
+      const badge = document.getElementById('sessionTypeBadge');
+      if (appState.sessionType === 'full') {
+        badge.textContent = `Chu kỳ #${appState.cycleNumber} (${total} câu)`;
+        badge.className = 'rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700';
+      } else if (appState.sessionType === 'wrong') {
+        badge.textContent = `Ôn lại lỗi sai (${total} câu)`;
+        badge.className = 'rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700';
+      } else {
+        badge.textContent = `Ôn câu phân vân (${total} câu)`;
+        badge.className = 'rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700';
+      }
+
+      // Progress calculation
+      let completedCount = 0;
+      appState.questionOrder.forEach(id => {
+        const q = getQuestionById(id);
+        if (appState.studyMode === 'practice') {
+          if (appState.checked[id]) completedCount++;
+        } else {
+          if (isQuestionAnswered(q)) completedCount++;
+        }
+      });
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      document.getElementById('progressText').textContent = `Tiến độ: ${completedCount}/${total} câu (${pct}%)`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const flaggedInSession = appState.questionOrder.filter(id => appState.flagged[id]).length;
+      document.getElementById('flaggedCountBadge').textContent = `🚩 Phân vân: ${flaggedInSession}`;
+
+      // Render Navigator Grid
+      renderNavGrid();
+
+      // Summary vs Question Card
+      const cardContainer = document.getElementById('quizCardContainer');
+      const summaryContainer = document.getElementById('summaryContainer');
+
+      if (appState.showSummary) {
+        cardContainer.classList.add('hidden');
+        summaryContainer.classList.remove('hidden');
+        renderSummary();
+      } else {
+        cardContainer.classList.remove('hidden');
+        summaryContainer.classList.add('hidden');
+        renderCurrentQuestionCard();
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = appState.questionOrder.map((id, idx) => {
+        const q = getQuestionById(id);
+        const isCurrent = idx === appState.currentIndex && !appState.showSummary;
+        const revealed = isRevealed(id);
+        const answered = isQuestionAnswered(q);
+        const flagged = !!appState.flagged[id];
+
+        let cls = 'relative flex h-9 items-center justify-center rounded-xl text-xs font-bold transition border ';
+        if (isCurrent) {
+          cls += 'bg-pink-500 text-white border-pink-600 shadow-sm scale-105';
+        } else if (revealed) {
+          cls += isQuestionCorrect(q)
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+            : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+        } else if (answered) {
+          cls += 'bg-pink-100 text-pink-700 border-pink-200 hover:bg-pink-200';
+        } else {
+          cls += 'bg-white text-slate-500 border-pink-100 hover:bg-pink-50';
+        }
+
+        const flagDot = flagged
+          ? `<span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white"></span>`
+          : '';
+
+        return `<button onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}${flagDot}</button>`;
+      }).join('');
+    }
+
+    function jumpToQuestion(idx) {
+      appState.currentIndex = idx;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+    }
+
+    function renderCurrentQuestionCard() {
+      const container = document.getElementById('quizCardContainer');
+      const total = appState.questionOrder.length;
+      const qId = appState.questionOrder[appState.currentIndex];
+      const q = getQuestionById(qId);
+      const revealed = isRevealed(qId);
+      const answered = isQuestionAnswered(q);
+      const flagged = !!appState.flagged[qId];
+
+      let typeLabel = '';
+      if (q.type === 'single') typeLabel = 'Chọn 1 đáp án';
+      else if (q.type === 'multi') typeLabel = `Chọn ${q.selectCount} đáp án`;
+      else typeLabel = `Nhiều ý nhỏ (${q.subquestions.length} ý)`;
+
+      // Build Options HTML
+      let bodyHtml = '';
+      if (q.type === 'single' || q.type === 'multi') {
+        const userAns = appState.answers[q.id] || (q.type === 'multi' ? [] : '');
+        bodyHtml = `<div class="mt-5 space-y-2.5">` + q.options.map(opt => {
+          const isSelected = q.type === 'multi' ? userAns.includes(opt.key) : userAns === opt.key;
+          const isCorrectOpt = q.type === 'multi' ? q.correct.includes(opt.key) : q.correct === opt.key;
+
+          let optCls = 'w-full text-left flex items-start gap-3 rounded-2xl border p-3.5 transition ';
+          let badgeCls = 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ';
+
+          if (revealed) {
+            if (isCorrectOpt) {
+              optCls += 'border-emerald-300 bg-emerald-50/90 text-emerald-900';
+              badgeCls += 'bg-emerald-500 text-white';
+            } else if (isSelected && !isCorrectOpt) {
+              optCls += 'border-rose-300 bg-rose-50/90 text-rose-900';
+              badgeCls += 'bg-rose-500 text-white';
+            } else {
+              optCls += 'border-slate-100 bg-slate-50/50 text-slate-400';
+              badgeCls += 'bg-slate-200 text-slate-500';
+            }
+          } else {
+            if (isSelected) {
+              optCls += 'border-pink-400 bg-pink-50 text-pink-950 shadow-sm';
+              badgeCls += 'bg-pink-500 text-white';
+            } else {
+              optCls += 'border-pink-100 bg-white text-slate-700 hover:border-pink-300 hover:bg-pink-50/40';
+              badgeCls += 'bg-pink-100 text-pink-700';
+            }
+          }
+
+          const statusIcon = revealed
+            ? (isCorrectOpt ? '<span class="ml-auto text-emerald-600 font-bold text-sm">✓</span>' : (isSelected ? '<span class="ml-auto text-rose-500 font-bold text-sm">✕</span>' : ''))
+            : '';
+
+          return `
+            <button ${revealed ? 'disabled' : ''} onclick="selectOption(${q.id}, '${opt.key}')" class="${optCls}">
+              <span class="${badgeCls}">${opt.key}</span>
+              <span class="text-sm leading-relaxed font-medium">${opt.text}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join('') + `</div>`;
+      } else if (q.type === 'subquestions') {
+        const userAns = appState.answers[q.id] || {};
+        bodyHtml = `<div class="mt-5 space-y-4">` + q.subquestions.map((sub, sIdx) => {
+          const selectedKey = userAns[sIdx] || '';
+          const subCorrect = selectedKey === sub.correct;
+          return `
+            <div class="rounded-2xl border ${revealed ? (subCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30') : 'border-pink-100 bg-pink-50/30'} p-4">
+              <div class="mb-3 flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-slate-800">
+                  <span class="mr-1.5 inline-block rounded-md bg-pink-200/70 px-1.5 py-0.5 text-xs font-bold text-pink-800">Ý ${sIdx + 1}</span>
+                  ${sub.prompt}
+                </p>
+                ${revealed ? (subCorrect ? '<span class="shrink-0 text-xs font-bold text-emerald-600">✓ Đúng</span>' : '<span class="shrink-0 text-xs font-bold text-rose-600">✕ Sai</span>') : ''}
+              </div>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-${sub.options.length === 2 ? '2' : '3'}">
+                ${sub.options.map(opt => {
+                  const isSel = selectedKey === opt.key;
+                  const isCorr = opt.key === sub.correct;
+                  let btnCls = 'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs sm:text-sm font-medium transition ';
+                  if (revealed) {
+                    if (isCorr) btnCls += 'border-emerald-400 bg-emerald-100 text-emerald-900 font-bold';
+                    else if (isSel && !isCorr) btnCls += 'border-rose-400 bg-rose-100 text-rose-900';
+                    else btnCls += 'border-slate-200 bg-white/60 text-slate-400';
+                  } else {
+                    if (isSel) btnCls += 'border-pink-500 bg-pink-500 text-white shadow-sm font-semibold';
+                    else btnCls += 'border-pink-200 bg-white text-slate-700 hover:border-pink-400 hover:bg-pink-50';
+                  }
+                  return `
+                    <button ${revealed ? 'disabled' : ''} onclick="selectSubOption(${q.id}, ${sIdx}, '${opt.key}')" class="${btnCls}">
+                      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${isSel && !revealed ? 'bg-white/25 text-white' : 'bg-pink-100 text-pink-700'} text-[11px] font-bold">${opt.key}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      // Explanation Box (when revealed)
+      let explanationHtml = '';
+      if (revealed) {
+        const correct = isQuestionCorrect(q);
+        explanationHtml = `
+          <div class="mt-5 rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-200 bg-rose-50/70'} p-4 animate-card">
+            <div class="flex items-center gap-2 text-sm font-bold ${correct ? 'text-emerald-700' : 'text-rose-700'}">
+              <span>${correct ? '🎉 Chính xác!' : '💡 Chưa chính xác — Xem giải thích cốt lõi:'}</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700">${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      // Action Button (Check Answer in Practice Mode / Submit Exam in Exam Mode)
+      let actionHtml = '';
+      if (appState.studyMode === 'practice') {
+        if (!revealed) {
+          actionHtml = `
+            <button onclick="checkPracticeAnswer(${q.id})" ${answered ? '' : 'disabled'}
+              class="w-full sm:w-auto rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-md transition ${answered ? 'bg-pink-500 shadow-pink-200 hover:bg-pink-600' : 'bg-pink-200 cursor-not-allowed'}">
+              ✨ Kiểm tra đáp án
+            </button>
+          `;
+        } else {
+          const allChecked = appState.questionOrder.every(id => appState.checked[id]);
+          if (allChecked) {
+            actionHtml = `
+              <button onclick="finishCycle()" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:opacity-95 transition">
+                🏆 Xem Tổng kết Chu kỳ
+              </button>
+            `;
+          } else if (appState.currentIndex < total - 1) {
+            actionHtml = `
+              <button onclick="nextQuestion()" class="w-full sm:w-auto rounded-2xl bg-pink-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">
+                Câu tiếp theo →
+              </button>
+            `;
+          }
+        }
+      } else {
+        // Exam mode
+        if (!appState.examSubmitted) {
+          const answeredCount = appState.questionOrder.filter(id => isQuestionAnswered(getQuestionById(id))).length;
+          actionHtml = `
+            <button onclick="confirmSubmitExam(${answeredCount}, ${total})" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:opacity-95 transition">
+              📩 Nộp bài & Chấm điểm (${answeredCount}/${total})
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <button onclick="appState.showSummary = true; saveState(); renderQuizView();" class="w-full sm:w-auto rounded-2xl bg-pink-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">
+              📊 Quay lại Tổng kết
+            </button>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="rounded-3xl border border-pink-200/80 bg-white p-5 sm:p-7 shadow-sm animate-card">
+          <!-- Top Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-xl bg-pink-500 px-3 py-1 text-xs font-extrabold text-white">
+                Câu ${appState.currentIndex + 1} / ${total}
+              </span>
+              <span class="rounded-xl bg-pink-50 border border-pink-200 px-2.5 py-1 text-xs font-bold text-pink-700">
+                ${typeLabel}
+              </span>
+              <span class="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
+                Gốc #${q.id} • ${q.lo}
+              </span>
+            </div>
+
+            <!-- Flag / Unsure Button -->
+            <button onclick="toggleFlag(${q.id})"
+              class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${flagged ? 'border-amber-400 bg-amber-50 text-amber-700 shadow-sm' : 'border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-600'}">
+              <span>${flagged ? '🚩' : '🏳️'}</span>
+              <span>${flagged ? 'Đã đánh dấu: Phân vân' : 'Đánh dấu: Phân vân / Chọn lụi'}</span>
+            </button>
+          </div>
+
+          <!-- Question Text -->
+          <h2 class="mt-5 text-base sm:text-lg font-bold leading-relaxed text-slate-800">
+            ${q.question}
+          </h2>
+
+          <!-- Options -->
+          ${bodyHtml}
+
+          <!-- Explanation -->
+          ${explanationHtml}
+
+          <!-- Bottom Carousel Navigation -->
+          <div class="mt-6 flex flex-col gap-3 border-t border-pink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
+              <button onclick="prevQuestion()" ${appState.currentIndex === 0 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition ${appState.currentIndex === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-pink-50'}">
+                ← Trước
+              </button>
+              <button onclick="nextQuestion()" ${appState.currentIndex === total - 1 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition ${appState.currentIndex === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-pink-50'}">
+                Sau →
+              </button>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOption(qId, key) {
+      if (isRevealed(qId)) return;
+      const q = getQuestionById(qId);
+      if (q.type === 'single') {
+        appState.answers[qId] = key;
+      } else if (q.type === 'multi') {
+        let arr = Array.isArray(appState.answers[qId]) ? [...appState.answers[qId]] : [];
+        if (arr.includes(key)) {
+          arr = arr.filter(k => k !== key);
+        } else {
+          if (arr.length >= q.selectCount) {
+            showToast(`Câu này chỉ chọn tối đa ${q.selectCount} đáp án!`);
+            return;
+          }
+          arr.push(key);
+        }
+        appState.answers[qId] = arr;
+      }
+      saveState();
+      renderQuizView();
+    }
+
+    function selectSubOption(qId, subIdx, key) {
+      if (isRevealed(qId)) return;
+      if (!appState.answers[qId] || typeof appState.answers[qId] !== 'object') {
+        appState.answers[qId] = {};
+      }
+      appState.answers[qId][subIdx] = key;
+      saveState();
+      renderQuizView();
+    }
+
+    function toggleFlag(qId) {
+      if (appState.flagged[qId]) {
+        delete appState.flagged[qId];
+      } else {
+        appState.flagged[qId] = true;
+        showToast('🚩 Đã đánh dấu câu phân vân / chọn lụi');
+      }
+      saveState();
+      renderQuizView();
+    }
+
+    function checkPracticeAnswer(qId) {
+      const q = getQuestionById(qId);
+      if (!isQuestionAnswered(q)) return;
+      appState.checked[qId] = true;
+      saveState();
+      renderQuizView();
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < appState.questionOrder.length - 1) {
+        appState.currentIndex++;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function confirmSubmitExam(answeredCount, total) {
+      const msg = answeredCount < total
+        ? `Bạn mới trả lời ${answeredCount}/${total} câu. Các câu chưa trả lời sẽ bị tính là sai. Bạn vẫn muốn nộp bài chứ?`
+        : `Bạn đã hoàn thành ${total}/${total} câu. Nộp bài ngay để chấm điểm và xem giải thích chi tiết?`;
+      openModal('Nộp bài kiểm tra?', msg, () => {
+        appState.examSubmitted = true;
+        finishCycle();
+      });
+    }
+
+    function finishCycle() {
+      const total = appState.questionOrder.length;
+      let correctCount = 0;
+      appState.questionOrder.forEach(id => {
+        if (isQuestionCorrect(getQuestionById(id))) correctCount++;
+      });
+      const wrongCount = total - correctCount;
+      const errorRate = total > 0 ? Math.round((wrongCount / total) * 100) : 0;
+      const flaggedCount = appState.questionOrder.filter(id => appState.flagged[id]).length;
+
+      // Save to history if it's a full cycle
+      if (appState.sessionType === 'full') {
+        appState.cycleHistory.unshift({
+          cycle: appState.cycleNumber,
+          date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+          mode: appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra',
+          total,
+          correct: correctCount,
+          wrong: wrongCount,
+          errorRate,
+          flaggedCount
+        });
+      }
+
+      appState.showSummary = true;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. END-OF-CYCLE SUMMARY & TARGETED REVIEW
+    // =========================================================================
+    function renderSummary() {
+      const container = document.getElementById('summaryContainer');
+      const total = appState.questionOrder.length;
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      const correctCount = total - wrongIds.length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const errorRate = 100 - accuracy;
+
+      container.innerHTML = `
+        <div class="rounded-3xl border border-pink-200 bg-white p-6 sm:p-8 shadow-sm animate-card">
+          <div class="text-center">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-pink-100 text-3xl">
+              ${accuracy >= 80 ? '🌸' : accuracy >= 50 ? '💪' : '📚'}
+            </div>
+            <h2 class="mt-3 font-display text-2xl font-bold text-slate-800">
+              Hoàn thành ${appState.sessionType === 'full' ? `Chu kỳ #${appState.cycleNumber}` : (appState.sessionType === 'wrong' ? 'Ôn lại lỗi sai' : 'Ôn câu phân vân')}!
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">Đánh giá kết quả Chapter 3: Planning & Risk Assessment</p>
+          </div>
+
+          <!-- Metrics Grid -->
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-emerald-600">Tỷ lệ đúng</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-emerald-700">${accuracy}%</div>
+              <div class="text-xs text-emerald-600/80">${correctCount}/${total} câu</div>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-rose-600">Tỷ lệ sai</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-rose-700">${errorRate}%</div>
+              <div class="text-xs text-rose-600/80">${wrongIds.length} câu sai</div>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-amber-600">Phân vân / Chọn lụi</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-amber-700">${flaggedIds.length}</div>
+              <div class="text-xs text-amber-600/80">câu đã đánh dấu</div>
+            </div>
+            <div class="rounded-2xl border border-pink-200 bg-pink-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-pink-600">Chế độ</div>
+              <div class="mt-1 font-display text-xl font-extrabold text-pink-700">${appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra'}</div>
+              <div class="text-xs text-pink-600/80">Chapter 3</div>
+            </div>
+          </div>
+
+          <!-- 3 Targeted Action Buttons -->
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <button onclick="retryWrong()" ${wrongIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-bold text-rose-700 transition ${wrongIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-100'}">
+              🔁 Làm lại lỗi sai (${wrongIds.length} câu)
+            </button>
+            <button onclick="retryFlagged()" ${flaggedIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-bold text-amber-700 transition ${flaggedIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-100'}">
+              🚩 Làm lại câu đánh dấu (${flaggedIds.length} câu)
+            </button>
+            <button onclick="startNewCycle('full')"
+              class="rounded-2xl bg-pink-500 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">
+              🔀 Chu kỳ mới (33 câu)
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Review List -->
+        <div class="rounded-3xl border border-pink-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <h3 class="font-display text-lg font-bold text-slate-800 mb-4">📋 Xem lại chi tiết đáp án & giải thích</h3>
+          <div class="space-y-3">
+            ${appState.questionOrder.map((id, idx) => {
+              const q = getQuestionById(id);
+              const correct = isQuestionCorrect(q);
+              const flagged = !!appState.flagged[id];
+              return `
+                <div class="rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/40'} p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-lg ${correct ? 'bg-emerald-500' : 'bg-rose-500'} px-2 py-0.5 text-xs font-bold text-white">
+                        Câu ${idx + 1} (${correct ? 'Đúng' : 'Sai'})
+                      </span>
+                      ${flagged ? '<span class="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">🚩 Phân vân</span>' : ''}
+                    </div>
+                    <button onclick="jumpToQuestion(${idx})" class="text-xs font-bold text-pink-600 hover:underline">Xem thẻ câu hỏi →</button>
+                  </div>
+                  <p class="mt-2 text-sm font-semibold text-slate-800">${q.question}</p>
+                  <p class="mt-2 text-xs leading-relaxed text-slate-600 bg-white/80 rounded-xl p-2.5 border border-slate-100">
+                    <strong class="text-pink-700">Giải thích:</strong> ${q.explanation}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function retryWrong() {
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      if (wrongIds.length > 0) startNewCycle('wrong', wrongIds);
+    }
+
+    function retryFlagged() {
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      if (flaggedIds.length > 0) startNewCycle('flagged', flaggedIds);
+    }
+
+    // =========================================================================
+    // 8. DAILY FLASHCARDS LOGIC
+    // =========================================================================
+    function getFilteredFlashcards() {
+      const ordered = appState.fcOrder.map(id => FLASHCARDS_DATA.find(c => c.id === id));
+      if (appState.fcFilter === 'review') {
+        return ordered.filter(c => appState.flashcardStatus[c.id] !== 'mastered');
+      }
+      return ordered;
+    }
+
+    function setFlashcardFilter(filter) {
+      appState.fcFilter = filter;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function shuffleFlashcards() {
+      appState.fcOrder = shuffleArray(appState.fcOrder);
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+      showToast('🔀 Đã xáo trộn bộ Flashcards!');
+    }
+
+    function flipCurrentCard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      const inner = document.getElementById('fcInner');
+      if (inner) inner.classList.toggle('is-flipped', appState.fcFlipped);
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex - 1 + list.length) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function markFlashcard(status) {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const card = list[appState.fcIndex];
+      appState.flashcardStatus[card.id] = status;
+      appState.fcFlipped = false;
+      if (appState.fcFilter === 'review' && status === 'mastered') {
+        if (appState.fcIndex >= list.length - 1) appState.fcIndex = 0;
+      } else {
+        appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      }
+      saveState();
+      renderFlashcards();
+      showToast(status === 'mastered' ? '✅ Đã đánh dấu: Đã nhớ!' : '📌 Đã lưu vào mục Cần ôn lại');
+    }
+
+    function renderFlashcards() {
+      const masteredCount = FLASHCARDS_DATA.filter(c => appState.flashcardStatus[c.id] === 'mastered').length;
+      const reviewCount = FLASHCARDS_DATA.length - masteredCount;
+
+      const allBtn = document.getElementById('fc-filter-all');
+      const revBtn = document.getElementById('fc-filter-review');
+      allBtn.textContent = `Tất cả (${FLASHCARDS_DATA.length})`;
+      revBtn.textContent = `Cần ôn lại (${reviewCount})`;
+
+      if (appState.fcFilter === 'all') {
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      } else {
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      }
+
+      document.getElementById('fcProgressText').textContent = `Đã nhớ: ${masteredCount} / ${FLASHCARDS_DATA.length} thẻ`;
+      document.getElementById('fcProgressBar').style.width = `${Math.round((masteredCount / FLASHCARDS_DATA.length) * 100)}%`;
+
+      const list = getFilteredFlashcards();
+      const stage = document.getElementById('flashcardStage');
+      const controls = document.getElementById('flashcardControls');
+
+      if (list.length === 0) {
+        document.getElementById('fcIndexText').textContent = 'Hoàn thành!';
+        controls.classList.add('hidden');
+        stage.innerHTML = `
+          <div class="rounded-3xl border border-emerald-200 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">🎉</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-slate-800">Tuyệt vời! Bạn đã nhớ hết toàn bộ 18 thẻ!</h3>
+            <p class="mt-1 text-sm text-slate-500">Chuyển sang tab "Tất cả" để ôn lại bất cứ lúc nào nhé.</p>
+            <button onclick="setFlashcardFilter('all')" class="mt-5 rounded-2xl bg-pink-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-600 transition">
+              Xem tất cả thẻ
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      controls.classList.remove('hidden');
+      if (appState.fcIndex >= list.length) appState.fcIndex = 0;
+      const card = list[appState.fcIndex];
+      const status = appState.flashcardStatus[card.id];
+      document.getElementById('fcIndexText').textContent = `Thẻ ${appState.fcIndex + 1} / ${list.length}`;
+
+      stage.innerHTML = `
+        <div onclick="flipCurrentCard()" class="cursor-pointer select-none">
+          <div id="fcInner" class="flip-card-inner ${appState.fcFlipped ? 'is-flipped' : ''}">
+            <!-- Front -->
+            <div class="flip-card-face rounded-3xl border-2 border-pink-200 bg-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700">${card.tag}</span>
+                <span class="text-xs font-bold ${status === 'mastered' ? 'text-emerald-600' : 'text-amber-500'}">
+                  ${status === 'mastered' ? '✅ Đã nhớ' : '📌 Cần ôn lại'}
+                </span>
+              </div>
+              <div class="my-auto py-6 text-center">
+                <p class="font-display text-lg sm:text-2xl font-bold leading-snug text-slate-800">${card.front}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-pink-400">👆 Chạm vào thẻ để xem đáp án</div>
+            </div>
+
+            <!-- Back -->
+            <div class="flip-card-face flip-card-back rounded-3xl border-2 border-pink-300 bg-gradient-to-br from-pink-50 to-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-pink-500 px-3 py-1 text-xs font-bold text-white">💡 Kiến thức cốt lõi</span>
+                <span class="text-xs font-bold text-pink-600">${card.tag}</span>
+              </div>
+              <div class="my-auto py-4">
+                <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-slate-700">${card.back}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-pink-400">👆 Chạm để lật lại mặt trước</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. CYCLE STATS TAB
+    // =========================================================================
+    function renderStats() {
+      const container = document.getElementById('statsContent');
+      const history = appState.cycleHistory || [];
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl border border-pink-200/80 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">📊</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-slate-800">Chưa có lịch sử chu kỳ nào</h3>
+            <p class="mt-1 text-sm text-slate-500">Hoàn thành chu kỳ 33 câu đầu tiên ở tab Ôn tập Trắc nghiệm để theo dõi tỷ lệ sai qua từng lần học nhé!</p>
+            <button onclick="switchTab('quiz')" class="mt-5 rounded-2xl bg-pink-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-600 transition">
+              Bắt đầu ôn tập ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const avgError = Math.round(history.reduce((acc, h) => acc + h.errorRate, 0) / history.length);
+      const bestAcc = Math.max(...history.map(h => 100 - h.errorRate));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-3xl border border-pink-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tổng số chu kỳ đã hoàn thành</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-pink-600">${history.length}</div>
+          </div>
+          <div class="rounded-3xl border border-emerald-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tỷ lệ đúng cao nhất</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-emerald-600">${bestAcc}%</div>
+          </div>
+          <div class="rounded-3xl border border-rose-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tỷ lệ sai trung bình</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-rose-500">${avgError}%</div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-pink-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-bold text-slate-800">📈 Lịch sử các Chu kỳ</h3>
+            <button onclick="confirmClearHistory()" class="text-xs font-bold text-rose-500 hover:underline">Xóa lịch sử</button>
+          </div>
+          <div class="space-y-2.5">
+            ${history.map(h => `
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-pink-100 bg-pink-50/40 p-4">
+                <div>
+                  <div class="font-bold text-slate-800">Chu kỳ #${h.cycle} <span class="ml-1 rounded-md bg-pink-100 px-2 py-0.5 text-[11px] text-pink-700">${h.mode}</span></div>
+                  <div class="text-xs text-slate-500 mt-0.5">${h.date} • Đánh dấu phân vân: ${h.flaggedCount} câu</div>
+                </div>
+                <div class="flex items-center gap-4 text-right">
+                  <div>
+                    <div class="text-xs text-slate-400">Đúng</div>
+                    <div class="font-bold text-emerald-600">${h.correct}/${h.total}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-slate-400">Tỷ lệ sai</div>
+                    <div class="font-bold text-rose-600">${h.errorRate}%</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmClearHistory() {
+      openModal('Xóa lịch sử thống kê?', 'Toàn bộ lịch sử các chu kỳ trước đây sẽ bị xóa.', () => {
+        appState.cycleHistory = [];
+        saveState();
+        renderStats();
+      });
+    }
+
+    // =========================================================================
+    // 10. KEYBOARD SHORTCUTS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (appState.activeTab === 'quiz' && !appState.showSummary) {
+        if (e.key === 'ArrowLeft') prevQuestion();
+        if (e.key === 'ArrowRight') nextQuestion();
+      } else if (appState.activeTab === 'flashcards') {
+        if (e.key === 'ArrowLeft') prevFlashcard();
+        if (e.key === 'ArrowRight') nextFlashcard();
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCurrentCard();
+        }
+      }
+    });
+
+    // Boot App
+    loadState();
+    switchTab(appState.activeTab || 'quiz');
+  </script>
+</body>
+</html>
